@@ -22,6 +22,7 @@ export default function TodoApp() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState("");
   const editRef = useRef<HTMLInputElement>(null);
+  const editCancelledRef = useRef(false);
 
   const handleAdd = () => {
     if (!input.trim()) return;
@@ -34,19 +35,27 @@ export default function TodoApp() {
   };
 
   const startEdit = (id: string, text: string) => {
+    editCancelledRef.current = false;
     setEditingId(id);
     setEditingText(text);
     setTimeout(() => editRef.current?.focus(), 0);
   };
 
   const commitEdit = (id: string) => {
+    if (editCancelledRef.current) {
+      editCancelledRef.current = false;
+      return;
+    }
     editTodo(id, editingText);
     setEditingId(null);
   };
 
   const handleEditKeyDown = (e: KeyboardEvent<HTMLInputElement>, id: string) => {
     if (e.key === "Enter") commitEdit(id);
-    if (e.key === "Escape") setEditingId(null);
+    if (e.key === "Escape") {
+      editCancelledRef.current = true;
+      setEditingId(null);
+    }
   };
 
   const FILTERS: { key: Filter; label: string }[] = [
