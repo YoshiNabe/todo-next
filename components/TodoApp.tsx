@@ -6,7 +6,6 @@ import { useTodos, Filter } from "@/hooks/useTodos";
 export default function TodoApp() {
   const {
     todos,
-    allTodos,
     filter,
     setFilter,
     addTodo,
@@ -14,7 +13,6 @@ export default function TodoApp() {
     deleteTodo,
     editTodo,
     clearCompleted,
-    toggleAll,
     activeCount,
     completedCount,
     hydrated,
@@ -57,50 +55,62 @@ export default function TodoApp() {
     { key: "completed", label: "完了済み" },
   ];
 
-  const totalCount = allTodos.length;
-
   return (
     <div className="w-full max-w-lg">
       {/* Header */}
-      <h1 className="text-4xl font-bold text-center text-indigo-600 dark:text-indigo-400 mb-8 tracking-tight">
-        TODO
-      </h1>
+      <div className="text-center mb-6">
+        <h1 className="text-4xl font-bold text-indigo-600 dark:text-indigo-400 tracking-tight flex items-center justify-center gap-2">
+          ✅ TODO
+        </h1>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">タスクを管理しましょう</p>
+      </div>
 
       {/* Input */}
       <div className="flex gap-2 mb-4">
-        {totalCount > 0 && (
-          <button
-            onClick={toggleAll}
-            title="すべて切り替え"
-            className="px-3 text-zinc-400 hover:text-indigo-500 transition-colors text-xl"
-          >
-            ⌄
-          </button>
-        )}
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="新しい TODO を入力… (Enter で追加)"
+          placeholder="新しいタスクを入力..."
           className="flex-1 px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm"
         />
         <button
           onClick={handleAdd}
-          className="px-4 py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl font-medium shadow-sm transition-colors"
+          className="px-5 py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl font-medium shadow-sm transition-colors"
         >
           追加
         </button>
       </div>
 
-      {/* List */}
+      {/* Card */}
       <div className="bg-white dark:bg-zinc-800 rounded-2xl shadow-md overflow-hidden">
+
+        {/* Filter tabs */}
+        <div className="flex gap-2 px-4 py-3 border-b border-zinc-100 dark:border-zinc-700">
+          {FILTERS.map(({ key, label }) => (
+            <button
+              key={key}
+              onClick={() => setFilter(key)}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                filter === key
+                  ? "bg-indigo-500 text-white"
+                  : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* List */}
         {!hydrated ? (
           <p className="py-12 text-center text-zinc-400 text-sm">読み込み中…</p>
         ) : todos.length === 0 ? (
-          <p className="py-12 text-center text-zinc-400 text-sm">
-            {filter === "completed" ? "完了済みの TODO はありません" : "TODO はありません 🎉"}
-          </p>
+          <div className="py-12 text-center text-zinc-400 text-sm">
+            <div className="text-4xl mb-3">📋</div>
+            <p>タスクがありません。新しいタスクを追加しましょう！</p>
+          </div>
         ) : (
           <ul>
             {todos.map((todo, i) => (
@@ -164,44 +174,17 @@ export default function TodoApp() {
         )}
 
         {/* Footer */}
-        {hydrated && totalCount > 0 && (
-          <div className="flex items-center justify-between px-4 py-2 border-t border-zinc-100 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-500">
-            <span>{activeCount} 件未完了</span>
-            <div className="flex gap-1">
-              {FILTERS.map(({ key, label }) => (
-                <button
-                  key={key}
-                  onClick={() => setFilter(key)}
-                  className={`px-2 py-1 rounded-md transition-colors ${
-                    filter === key
-                      ? "bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400 font-medium"
-                      : "hover:bg-zinc-200 dark:hover:bg-zinc-700"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {completedCount > 0 ? (
-              <button
-                onClick={clearCompleted}
-                className="hover:text-red-500 transition-colors"
-              >
-                完了済みを削除
-              </button>
-            ) : (
-              <span className="invisible">完了済みを削除</span>
-            )}
-          </div>
-        )}
+        <div className="flex items-center justify-between px-4 py-2.5 border-t border-zinc-100 dark:border-zinc-700 text-xs text-zinc-500">
+          <span>残り {activeCount} 件</span>
+          <button
+            onClick={clearCompleted}
+            disabled={completedCount === 0}
+            className="transition-colors disabled:opacity-40 disabled:cursor-default hover:enabled:text-red-500"
+          >
+            完了済みを削除
+          </button>
+        </div>
       </div>
-
-      {/* Hint */}
-      {hydrated && todos.length > 0 && (
-        <p className="text-center text-xs text-zinc-400 mt-3">
-          ダブルクリックで編集 · Enter で確定 · Esc でキャンセル
-        </p>
-      )}
     </div>
   );
 }
